@@ -2,7 +2,7 @@ import { Component, OnInit, inject, ChangeDetectorRef, NgZone } from '@angular/c
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { CategoryService } from '../../services/category.service';
-import { Category } from '../../models/category.model';
+import { Category } from '../../interfaces';
 
 @Component({
   selector: 'app-categories',
@@ -13,7 +13,7 @@ import { Category } from '../../models/category.model';
 })
 export class CategoriesComponent implements OnInit {
   categories: Category[] = [];
-  isLoading = true;
+  isLoading: boolean = true;
 
   private categoryService = inject(CategoryService);
   private cdr = inject(ChangeDetectorRef);
@@ -23,7 +23,7 @@ export class CategoriesComponent implements OnInit {
     try {
       const categories = await this.categoryService.getCategories();
       this.ngZone.run(() => {
-        this.categories = categories;
+        this.categories = categories || [];
         this.isLoading = false;
         this.cdr.detectChanges();
       });

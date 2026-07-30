@@ -2,8 +2,7 @@ import { Component, OnInit, inject, ChangeDetectorRef, NgZone } from '@angular/c
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { ProductService } from '../../services/product.service';
-import { Product } from '../../models/product.model';
-
+import { Product } from '../../interfaces';
 import { Parallax3dDirective } from '../../shared/directives/parallax-3d.directive';
 
 @Component({
@@ -15,7 +14,7 @@ import { Parallax3dDirective } from '../../shared/directives/parallax-3d.directi
 })
 export class BestsellersComponent implements OnInit {
   products: Product[] = [];
-  isLoading = true;
+  isLoading: boolean = true;
 
   private productService = inject(ProductService);
   private cdr = inject(ChangeDetectorRef);
@@ -25,7 +24,7 @@ export class BestsellersComponent implements OnInit {
     try {
       const products = await this.productService.getProducts();
       this.ngZone.run(() => {
-        this.products = products;
+        this.products = products || [];
         this.isLoading = false;
         this.cdr.detectChanges();
       });

@@ -1,10 +1,11 @@
-import { Component, Input, inject, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, NgZone } from '@angular/core';
+import { Component, Input, inject, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, NgZone, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Auth, authState } from '@angular/fire/auth';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReviewService } from '../../services/review.service';
 import { NotificationService } from '../../services/notification.service';
-import { Review } from '../../models/review.model';
+import { Review } from '../../interfaces';
 
 @Component({
   selector: 'app-product-reviews',
@@ -34,13 +35,19 @@ export class ProductReviewsComponent implements OnInit, OnChanges {
   private ns = inject(NotificationService);
   private cdr = inject(ChangeDetectorRef);
   private ngZone = inject(NgZone);
+  private destroyRef = inject(DestroyRef);
 
   ngOnInit(): void {
-    authState(this.auth).subscribe(user => {
-      this.isLoggedIn = !!user;
-      this.userId = user?.uid || '';
-      if (this.productName) this.checkUserReview();
-      this.cdr.detectChanges();
+    authState(this.auth).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: (user) => {
+        this.isLoggedIn = !!user;
+        this.userId = user?.uid || '';
+        if (this.productName) this.checkUserReview();
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.error('Auth state error in ProductReviews:', err)
     });
   }
 
@@ -54,7 +61,7 @@ export class ProductReviewsComponent implements OnInit, OnChanges {
     this.isLoading = true;
     const reviews = await this.reviewService.getReviewsByProduct(this.productName);
     this.ngZone.run(() => {
-      this.reviews = reviews;
+      this.reviews = reviews || [];
       this.averageRating = this.reviewService.getAverageRating(this.reviews);
       this.isLoading = false;
       if (this.userId) this.checkUserReview();
@@ -63,7 +70,7 @@ export class ProductReviewsComponent implements OnInit, OnChanges {
   }
 
   private checkUserReview(): void {
-    this.hasUserReview = this.reviews.some(r => r.userId === this.userId);
+    this.hasUserReview = (this.reviews || []).some(r => r?.userId === this.userId);
   }
 
   setRating(value: number): void {

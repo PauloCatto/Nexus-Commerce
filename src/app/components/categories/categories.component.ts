@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { CategoryService } from '../../services/category.service';
 import { Category } from '../../interfaces';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-categories',
@@ -21,9 +22,12 @@ export class CategoriesComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     try {
-      const categories = await this.categoryService.getCategories();
+      const categories = await firstValueFrom(
+        this.categoryService.getCategories$()
+      );
+
       this.ngZone.run(() => {
-        this.categories = categories || [];
+        this.categories = categories ?? [];
         this.isLoading = false;
         this.cdr.detectChanges();
       });

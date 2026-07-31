@@ -1,10 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HeaderComponent } from '../../shared/header/header.component';
 import { FooterComponent } from '../../shared/footer/footer.component';
 import { CartService } from '../../services/cart.service';
-import { Product } from '../../models/product.model';
+import { Product } from '../../interfaces';
 
 @Component({
   selector: 'app-cart',
@@ -19,17 +20,23 @@ export class CartComponent implements OnInit {
   itemToRemove: string | null = null;
   
   parseFloat = parseFloat;
-  
-  constructor(private cartService: CartService) {}
+  private cartService = inject(CartService);
+  private destroyRef = inject(DestroyRef);
 
   ngOnInit(): void {
-    this.cartService.cart$.subscribe(items => {
-        this.cartItems = items;
+    this.cartService.cart$.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: (items) => this.cartItems = items || [],
+      error: (err) => console.error('Cart stream error:', err)
     });
   }
 
   get total(): number {
-    return this.cartItems.reduce((acc, item) => acc + (parseFloat(item.price) * (item.quantity || 1)), 0);
+    return (this.cartItems || []).reduce((acc, item) => {
+      const priceNum = parseFloat(item?.price || '0') || 0;
+      return acc + (priceNum * (item?.quantity || 1));
+    }, 0);
   }
 
   updateQuantity(name: string, delta: number) {

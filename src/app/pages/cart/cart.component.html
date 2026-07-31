@@ -4,30 +4,30 @@
   <header class="cart-header">
     <span class="badge">Nexus Checkout</span>
     <h1>Elite <span class="highlight">Selections</span></h1>
-    <p *ngIf="cartItems.length > 0" class="cart-count-desc">Precisely curated. {{ cartItems.length }} premium items await you.</p>
+    <p *ngIf="(cartItems || []).length > 0" class="cart-count-desc">Precisely curated. {{ (cartItems || []).length }} premium items await you.</p>
   </header>
 
-  <div class="cart-container" *ngIf="cartItems.length > 0; else emptyCart">
+  <div class="cart-container" *ngIf="(cartItems || []).length > 0; else emptyCart">
     <div class="cart-items">
-      <div class="cart-item" *ngFor="let item of cartItems">
+      <div class="cart-item" *ngFor="let item of (cartItems || [])">
         <div class="item-img">
-          <img [src]="item.image" [alt]="item.name">
+          <img [src]="item?.image" [alt]="item?.name">
         </div>
         <div class="item-info">
-          <h3>{{ item.name }}</h3>
-          <p class="category">{{ item.category }}</p>
+          <h3>{{ item?.name }}</h3>
+          <p class="category">{{ item?.category }}</p>
         </div>
-        <div class="item-quantity" [attr.data-price]="'$' + (parseFloat(item.price) * (item.quantity || 1)).toFixed(2)">
+        <div class="item-quantity" [attr.data-price]="'$' + ((parseFloat(item?.price || '0') || 0) * (item?.quantity || 1)).toFixed(2)">
           <div class="qty-picker-small">
-            <button class="qty-mini-btn" (click)="updateQuantity(item.name, -1)">-</button>
-            <span class="qty-val">{{ item.quantity }}</span>
-            <button class="qty-mini-btn" (click)="updateQuantity(item.name, 1)">+</button>
+            <button class="qty-mini-btn" (click)="item?.name && updateQuantity(item.name, -1)">-</button>
+            <span class="qty-val">{{ item?.quantity }}</span>
+            <button class="qty-mini-btn" (click)="item?.name && updateQuantity(item.name, 1)">+</button>
           </div>
         </div>
         <div class="item-price">
-          ${{ (parseFloat(item.price) * (item.quantity || 1)).toFixed(2) }}
+          ${{ ((parseFloat(item?.price || '0') || 0) * (item?.quantity || 1)).toFixed(2) }}
         </div>
-        <button class="remove-btn" (click)="confirmRemove(item.name)">
+        <button class="remove-btn" (click)="item?.name && confirmRemove(item.name)">
           <span class="material-icons">delete_outline</span>
         </button>
       </div>

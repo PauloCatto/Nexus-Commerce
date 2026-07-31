@@ -1,15 +1,15 @@
-import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { Auth, authState } from '@angular/fire/auth';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { QRCodeComponent } from 'angularx-qrcode';
 import { HeaderComponent } from '../../shared/header/header.component';
 import { FooterComponent } from '../../shared/footer/footer.component';
 import { CartService } from '../../services/cart.service';
 import { OrderService } from '../../services/order.service';
-import { Product } from '../../models/product.model';
-import { PaymentMethod } from '../../models/order.model';
+import { Product, PaymentMethod } from '../../interfaces';
 import { NotificationService } from '../../services/notification.service';
 import confetti from 'canvas-confetti';
 
@@ -49,22 +49,34 @@ export class CheckoutComponent implements OnInit {
   private ns = inject(NotificationService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
   ngOnInit(): void {
-    authState(this.auth).subscribe(user => {
-      if (user) this.userEmail = user.email || '';
+    authState(this.auth).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: (user) => {
+        if (user) this.userEmail = user.email || '';
+      },
+      error: (err) => console.error('Auth state error in Checkout:', err)
     });
 
-    this.cartService.cart$.subscribe(items => {
-      if (!this.isSuccess && !this.isProcessing) {
-        this.cartItems = [...items];
-        this.calculateSubtotal();
-        this.calculateInstallments();
-      }
+    this.cartService.cart$.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: (items) => {
+        const cartList = items || [];
+        if (!this.isSuccess && !this.isProcessing) {
+          this.cartItems = [...cartList];
+          this.calculateSubtotal();
+          this.calculateInstallments();
+        }
 
-      if (items.length === 0 && !this.isSuccess && !this.isProcessing) {
-        this.router.navigate(['/shop']);
-      }
+        if (cartList.length === 0 && !this.isSuccess && !this.isProcessing) {
+          this.router.navigate(['/shop']);
+        }
+      },
+      error: (err) => console.error('Cart stream error in Checkout:', err)
     });
   }
 
@@ -77,8 +89,10 @@ export class CheckoutComponent implements OnInit {
   }
 
   calculateSubtotal(): void {
-    this.subtotal = this.cartItems.reduce((acc, item) =>
-      acc + (parseFloat(item.price) * (item.quantity || 1)), 0);
+    this.subtotal = (this.cartItems || []).reduce((acc, item) => {
+      const priceNum = parseFloat(item?.price || '0') || 0;
+      return acc + (priceNum * (item?.quantity || 1));
+    }, 0);
   }
 
   calculateInstallments(): void {

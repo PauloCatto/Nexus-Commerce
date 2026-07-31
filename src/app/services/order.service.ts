@@ -13,7 +13,7 @@ import {
 } from '@angular/fire/firestore';
 import { Auth, authState } from '@angular/fire/auth';
 import { firstValueFrom } from 'rxjs';
-import { Order } from '../models/order.model';
+import { Order } from '../interfaces';
 import { CartService } from './cart.service';
 
 @Injectable({

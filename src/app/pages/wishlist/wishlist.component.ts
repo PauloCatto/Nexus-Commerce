@@ -1,10 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HeaderComponent } from '../../shared/header/header.component';
 import { FooterComponent } from '../../shared/footer/footer.component';
 import { CartService } from '../../services/cart.service';
-import { Product } from '../../models/product.model';
+import { Product } from '../../interfaces';
 
 @Component({
   selector: 'app-wishlist',
@@ -15,12 +16,15 @@ import { Product } from '../../models/product.model';
 })
 export class WishlistComponent implements OnInit {
   wishlistItems: Product[] = [];
-
-  constructor(private cartService: CartService) {}
+  private cartService = inject(CartService);
+  private destroyRef = inject(DestroyRef);
 
   ngOnInit(): void {
-    this.cartService.wishlist$.subscribe(items => {
-        this.wishlistItems = items;
+    this.cartService.wishlist$.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: (items) => this.wishlistItems = items || [],
+      error: (err) => console.error('Wishlist stream error:', err)
     });
   }
 

@@ -1,12 +1,13 @@
-import { Component, OnInit, inject, ChangeDetectorRef, NgZone } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, ChangeDetectorRef, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HeaderComponent } from '../../shared/header/header.component';
 import { FooterComponent } from '../../shared/footer/footer.component';
 import { ProductReviewsComponent } from '../../components/product-reviews/product-reviews.component';
 import { CartService } from '../../services/cart.service';
 import { ProductService } from '../../services/product.service';
-import { Product } from '../../models/product.model';
+import { Product } from '../../interfaces';
 
 @Component({
   selector: 'app-product-detail',
@@ -24,6 +25,7 @@ export class ProductDetail implements OnInit {
   private productService = inject(ProductService);
   private cdr = inject(ChangeDetectorRef);
   private ngZone = inject(NgZone);
+  private destroyRef = inject(DestroyRef);
 
   constructor(
     private route: ActivatedRoute,
@@ -31,24 +33,29 @@ export class ProductDetail implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.route.params.subscribe(async params => {
-      const slug = params['id'];
-      if (slug) {
-        try {
-          const product = await this.productService.getProductBySlug(slug);
-          this.ngZone.run(() => {
-            this.product = product;
-            this.isLoading = false;
-            this.cdr.detectChanges();
-          });
-        } catch (err) {
-          console.error(err);
-          this.ngZone.run(() => {
-            this.isLoading = false;
-            this.cdr.detectChanges();
-          });
+    this.route.params.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: async (params) => {
+        const slug = params['id'];
+        if (slug) {
+          try {
+            const product = await this.productService.getProductBySlug(slug);
+            this.ngZone.run(() => {
+              this.product = product;
+              this.isLoading = false;
+              this.cdr.detectChanges();
+            });
+          } catch (err) {
+            console.error(err);
+            this.ngZone.run(() => {
+              this.isLoading = false;
+              this.cdr.detectChanges();
+            });
+          }
         }
-      }
+      },
+      error: (err) => console.error('Route params error in ProductDetail:', err)
     });
   }
 

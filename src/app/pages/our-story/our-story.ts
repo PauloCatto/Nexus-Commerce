@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { HeaderComponent } from '../../shared/header/header.component';
 import { FooterComponent } from '../../shared/footer/footer.component';
 import { StoryService } from '../../services/story.service';
-import { StoryData } from '../../models/story.model';
+import { StoryData } from '../../interfaces';
 
 @Component({
   selector: 'app-our-story',
@@ -15,7 +15,7 @@ import { StoryData } from '../../models/story.model';
 })
 export class OurStoryComponent implements OnInit {
   storyData: StoryData | null = null;
-  isLoading = true;
+  isLoading: boolean = true;
 
   private storyService = inject(StoryService);
   private cdr = inject(ChangeDetectorRef);

@@ -8,7 +8,7 @@
 
   <div class="mobile-filters">
     <div class="filter-chips">
-      <div *ngFor="let cat of categories" 
+      <div *ngFor="let cat of (categories || [])" 
             (click)="setCategory(cat)" 
             [class.active]="activeCategory === cat"
             class="chip">
@@ -22,7 +22,7 @@
       <h3>Categories</h3>
       <div class="filter-group">
         <ul>
-          <li *ngFor="let cat of categories" 
+          <li *ngFor="let cat of (categories || [])" 
               (click)="setCategory(cat)" 
               [class.active]="activeCategory === cat">
             <span class="dot" *ngIf="activeCategory === cat"></span>
@@ -39,19 +39,19 @@
       </div>
 
       <ng-container *ngIf="!isLoadingProducts">
-        <div class="product-card-wrapper" *ngFor="let prod of filteredProducts; let i = index" [style.animation-delay]="i * 50 + 'ms'">
-          <a [routerLink]="['/product', prod.name.toLowerCase().split(' ').join('-')]" class="product-card" appParallax3d>
+        <div class="product-card-wrapper" *ngFor="let prod of (filteredProducts || []); let i = index" [style.animation-delay]="i * 50 + 'ms'">
+          <a [routerLink]="['/product', (prod?.name || '').toLowerCase().split(' ').join('-')]" class="product-card" appParallax3d>
             <div class="img-wrapper">
-              <img [src]="prod.image" [alt]="prod.name">
-              <button class="favorite-btn" [class.active]="cartService.isInWishlist(prod.name)" (click)="toggleWishlist(prod, $event)">
-                <span class="material-icons">{{ cartService.isInWishlist(prod.name) ? 'favorite' : 'favorite_border' }}</span>
+              <img [src]="prod?.image" [alt]="prod?.name">
+              <button class="favorite-btn" [class.active]="cartService.isInWishlist(prod?.name || '')" (click)="toggleWishlist(prod, $event)">
+                <span class="material-icons">{{ cartService.isInWishlist(prod?.name || '') ? 'favorite' : 'favorite_border' }}</span>
               </button>
             </div>
             <div class="info">
-              <span class="category-tag">{{ prod.category }}</span>
-              <h3>{{ prod.name }}</h3>
+              <span class="category-tag">{{ prod?.category }}</span>
+              <h3>{{ prod?.name }}</h3>
               <div class="card-footer">
-                <p class="price">${{ prod.price }}</p>
+                <p class="price">${{ prod?.price }}</p>
                 <button class="add-cart-btn" (click)="addToCart(prod, $event)">
                   <span class="material-icons">shopping_bag</span>
                 </button>

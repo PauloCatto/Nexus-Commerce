@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Firestore, doc, getDoc, setDoc, updateDoc } from '@angular/fire/firestore';
 import { User } from '@angular/fire/auth';
 
-import { UserProfile } from '../models/user-profile.model';
+import { UserProfile } from '../interfaces';
 
 @Injectable({
   providedIn: 'root'

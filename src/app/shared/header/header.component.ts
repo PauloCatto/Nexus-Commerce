@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { CartService } from '../../services/cart.service';
 import { AuthService } from '../../services/auth.service';
 import { SearchService } from '../../services/search.service';
-import { SearchResult } from '../../models/search-result.model';
+import { SearchResult } from '../../interfaces';
 
 @Component({
   selector: 'app-header',

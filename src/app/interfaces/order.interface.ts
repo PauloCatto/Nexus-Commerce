@@ -1,4 +1,4 @@
-import { Product } from './product.model';
+import { Product } from './product.interface';
 
 export type PaymentMethod = 'credit' | 'debit' | 'pix';
 export type OrderStatus = 'pending' | 'paid' | 'failed';

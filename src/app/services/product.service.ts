@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Firestore, collection, getDocs, query } from '@angular/fire/firestore';
-import { Product } from '../models/product.model';
+import { Product } from '../interfaces';
 
 @Injectable({
   providedIn: 'root'

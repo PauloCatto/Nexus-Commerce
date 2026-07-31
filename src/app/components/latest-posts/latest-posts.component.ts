@@ -2,7 +2,7 @@ import { Component, OnInit, inject, ChangeDetectorRef, NgZone } from '@angular/c
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { BlogService } from '../../services/blog.service';
-import { BlogPost } from '../../models/blog-post.model';
+import { BlogPost } from '../../interfaces';
 
 @Component({
   selector: 'app-latest-posts',
@@ -13,7 +13,7 @@ import { BlogPost } from '../../models/blog-post.model';
 })
 export class LatestPostsComponent implements OnInit {
   posts: BlogPost[] = [];
-  isLoading = true;
+  isLoading: boolean = true;
 
   private blogService = inject(BlogService);
   private cdr = inject(ChangeDetectorRef);
@@ -23,7 +23,7 @@ export class LatestPostsComponent implements OnInit {
     try {
       const posts = await this.blogService.getPosts();
       this.ngZone.run(() => {
-        this.posts = posts;
+        this.posts = posts || [];
         this.isLoading = false;
         this.cdr.detectChanges();
       });

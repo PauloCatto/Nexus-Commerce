@@ -12,31 +12,34 @@ export class AuthToastService {
   private previousUser: User | null | undefined = undefined;
 
   init(): void {
-    authState(this.auth).subscribe(user => {
-      if (this.previousUser === undefined) {
+    authState(this.auth).subscribe({
+      next: (user) => {
+        if (this.previousUser === undefined) {
+          this.previousUser = user;
+          return;
+        }
+
+        if (user && !this.previousUser) {
+          const name = user.displayName || user.email || 'User';
+          const photo = user.photoURL || null;
+          this.ns.showAuth(
+            `Bem-vindo de volta, <strong>${name}</strong>! 👋`,
+            photo,
+            'login'
+          );
+        }
+
+        if (!user && this.previousUser) {
+          this.ns.showAuth(
+            'Você saiu da sua conta. Até logo! 👋',
+            null,
+            'logout'
+          );
+        }
+
         this.previousUser = user;
-        return;
-      }
-
-      if (user && !this.previousUser) {
-        const name = user.displayName || user.email || 'User';
-        const photo = user.photoURL;
-        this.ns.showAuth(
-          `Bem-vindo de volta, <strong>${name}</strong>! 👋`,
-          photo,
-          'login'
-        );
-      }
-
-      if (!user && this.previousUser) {
-        this.ns.showAuth(
-          'Você saiu da sua conta. Até logo! 👋',
-          null,
-          'logout'
-        );
-      }
-
-      this.previousUser = user;
+      },
+      error: (err) => console.error('Auth state error in AuthToastService:', err)
     });
   }
 }

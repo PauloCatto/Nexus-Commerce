@@ -13,7 +13,7 @@ import {
 } from '@angular/fire/firestore';
 import { Auth, authState } from '@angular/fire/auth';
 import { firstValueFrom } from 'rxjs';
-import { Review } from '../models/review.model';
+import { Review } from '../interfaces';
 
 @Injectable({
   providedIn: 'root'
@@ -126,8 +126,9 @@ export class ReviewService {
   }
 
   getAverageRating(reviews: Review[]): number {
-    if (reviews.length === 0) return 0;
-    const sum = reviews.reduce((acc, r) => acc + r.rating, 0);
-    return Math.round((sum / reviews.length) * 10) / 10;
+    const list = reviews || [];
+    if (list.length === 0) return 0;
+    const sum = list.reduce((acc, r) => acc + (r?.rating || 0), 0);
+    return Math.round((sum / list.length) * 10) / 10;
   }
 }

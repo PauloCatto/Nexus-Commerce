@@ -1,7 +1,8 @@
-import { Component, inject, ElementRef, HostListener } from '@angular/core';
+import { Component, DestroyRef, inject, ElementRef, HostListener, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ThemeService } from '../../services/theme.service';
-import { ThemePreset } from '../../models/theme.model';
+import { ThemePreset } from '../../interfaces';
 
 import { animate, style, transition, trigger } from '@angular/animations';
 
@@ -24,9 +25,10 @@ import { animate, style, transition, trigger } from '@angular/animations';
   ]
 })
 
-export class BrandSwapperComponent {
+export class BrandSwapperComponent implements OnInit {
   private themeService = inject(ThemeService);
   private elementRef = inject(ElementRef);
+  private destroyRef = inject(DestroyRef);
 
   isOpen = false;
   presets = this.themeService.getPresets();
@@ -40,16 +42,31 @@ export class BrandSwapperComponent {
     'technical': "'JetBrains Mono', monospace"
   };
 
-  constructor() {
-    this.themeService.currentTheme$.subscribe(theme => this.currentTheme = theme);
-
-    this.themeService.currentFont$.subscribe(font => {
-      const key = Object.keys(this.fontMap).find(k => this.fontMap[k] === font);
-      if (key) this.currentFont = key;
+  ngOnInit() {
+    this.themeService.currentTheme$.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: (theme) => this.currentTheme = theme || 'midnight',
+      error: (err) => console.error('Theme stream error:', err)
     });
 
-    this.themeService.currentStyle$.subscribe(style => {
-      this.currentStyle = style;
+    this.themeService.currentFont$.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: (font) => {
+        const key = Object.keys(this.fontMap).find(k => this.fontMap[k] === font);
+        if (key) this.currentFont = key;
+      },
+      error: (err) => console.error('Font stream error:', err)
+    });
+
+    this.themeService.currentStyle$.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: (style) => {
+        if (style) this.currentStyle = style;
+      },
+      error: (err) => console.error('Style stream error:', err)
     });
   }
 

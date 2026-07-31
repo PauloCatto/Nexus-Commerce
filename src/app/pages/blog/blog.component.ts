@@ -4,7 +4,7 @@ import { RouterModule } from '@angular/router';
 import { HeaderComponent } from '../../shared/header/header.component';
 import { FooterComponent } from '../../shared/footer/footer.component';
 import { BlogService } from '../../services/blog.service';
-import { BlogPost } from '../../models/blog-post.model';
+import { BlogPost } from '../../interfaces';
 
 @Component({
   selector: 'app-blog',
@@ -16,7 +16,7 @@ import { BlogPost } from '../../models/blog-post.model';
 })
 export class BlogComponent implements OnInit {
   posts: BlogPost[] = [];
-  isLoading = true;
+  isLoading: boolean = true;
 
   private blogService = inject(BlogService);
   private cdr = inject(ChangeDetectorRef);
@@ -26,7 +26,7 @@ export class BlogComponent implements OnInit {
     try {
       const posts = await this.blogService.getPosts();
       this.ngZone.run(() => {
-        this.posts = posts;
+        this.posts = posts || [];
         this.isLoading = false;
         this.cdr.detectChanges();
       });

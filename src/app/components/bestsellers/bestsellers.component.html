@@ -4,14 +4,14 @@
       </div>
       
       <div class="grid bestsellers-grid">
-        <a [routerLink]="['/product', prod.name.toLowerCase().split(' ').join('-')]" class="product-card" *ngFor="let prod of products; let i = index" [style.animation-delay]="i * 100 + 'ms'" appParallax3d style="text-decoration: none;">
+        <a [routerLink]="['/product', (prod?.name || '').toLowerCase().split(' ').join('-')]" class="product-card" *ngFor="let prod of (products || []); let i = index" [style.animation-delay]="i * 100 + 'ms'" appParallax3d style="text-decoration: none;">
           <div class="img-wrapper">
-            <img [src]="prod.image" [alt]="prod.name" class="product-img">
+            <img [src]="prod?.image" [alt]="prod?.name" class="product-img">
           </div>
           <div class="product-info">
-            <h4 class="product-title">{{ prod.name }}</h4>
-            <p class="product-desc">{{ prod.description }}</p>
-            <p class="product-price">${{ prod.price }}</p>
+            <h4 class="product-title">{{ prod?.name }}</h4>
+            <p class="product-desc">{{ prod?.description }}</p>
+            <p class="product-price">${{ prod?.price }}</p>
           </div>
         </a>
       </div>

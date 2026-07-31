@@ -2,7 +2,7 @@ import { Injectable, inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { AuthService } from './auth.service';
 import { UserService } from './user.service';
-import { ThemePreset } from '../models/theme.model';
+import { ThemePreset } from '../interfaces';
 import { BehaviorSubject } from 'rxjs';
 import { filter, take } from 'rxjs/operators';
 
@@ -136,22 +136,26 @@ export class ThemeService {
 
       this.authService.user$.pipe(
         filter(user => !!user)
-      ).subscribe(async user => {
-        const profile = await this.userService.ensureProfileExists(user!);
-        if (profile.theme) this.applyTheme(profile.theme);
-        if (profile.fontFamily) {
-          document.documentElement.style.setProperty('--font-family', profile.fontFamily);
-          this.currentFontSubject.next(profile.fontFamily);
-        }
-        if (profile.interfaceStyle) {
-          this.setStyle(profile.interfaceStyle);
-        }
+      ).subscribe({
+        next: async (user) => {
+          if (!user) return;
+          const profile = await this.userService.ensureProfileExists(user);
+          if (profile?.theme) this.applyTheme(profile.theme);
+          if (profile?.fontFamily) {
+            document.documentElement.style.setProperty('--font-family', profile.fontFamily);
+            this.currentFontSubject.next(profile.fontFamily);
+          }
+          if (profile?.interfaceStyle) {
+            this.setStyle(profile.interfaceStyle);
+          }
+        },
+        error: (err) => console.error('Error in ThemeService user$ stream:', err)
       });
     }
   }
 
   public getPresets(): ThemePreset[] {
-    return this.presets;
+    return this.presets || [];
   }
 
   public async setTheme(themeName: string) {
@@ -159,20 +163,26 @@ export class ThemeService {
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem('app-theme', themeName);
     }
-    this.authService.user$.pipe(take(1)).subscribe(user => {
-      if (user) {
-        this.userService.updateProfile(user.uid, { theme: themeName });
-      }
+    this.authService.user$.pipe(take(1)).subscribe({
+      next: (user) => {
+        if (user?.uid) {
+          this.userService.updateProfile(user.uid, { theme: themeName });
+        }
+      },
+      error: (err) => console.error('Error setting theme for user:', err)
     });
   }
 
   public async setFont(fontFamily: string) {
     document.documentElement.style.setProperty('--font-family', fontFamily);
     this.currentFontSubject.next(fontFamily);
-    this.authService.user$.pipe(take(1)).subscribe(user => {
-      if (user) {
-        this.userService.updateProfile(user.uid, { fontFamily });
-      }
+    this.authService.user$.pipe(take(1)).subscribe({
+      next: (user) => {
+        if (user?.uid) {
+          this.userService.updateProfile(user.uid, { fontFamily });
+        }
+      },
+      error: (err) => console.error('Error setting font for user:', err)
     });
   }
 
@@ -180,26 +190,33 @@ export class ThemeService {
     const config = this.STYLE_CONFIGS[styleName];
     const root = document.documentElement;
 
-    Object.entries(config).forEach(([variable, value]) => {
-      root.style.setProperty(variable, value);
-    });
+    if (config) {
+      Object.entries(config).forEach(([variable, value]) => {
+        root.style.setProperty(variable, value);
+      });
+    }
 
     this.currentStyleSubject.next(styleName);
 
-    this.authService.user$.pipe(take(1)).subscribe(user => {
-      if (user) {
-        this.userService.updateProfile(user.uid, { interfaceStyle: styleName });
-      }
+    this.authService.user$.pipe(take(1)).subscribe({
+      next: (user) => {
+        if (user?.uid) {
+          this.userService.updateProfile(user.uid, { interfaceStyle: styleName });
+        }
+      },
+      error: (err) => console.error('Error setting style for user:', err)
     });
   }
 
   private applyTheme(themeName: string) {
-    const preset = this.presets.find(p => p.name === themeName) || this.presets[0];
+    const preset = (this.presets || []).find(p => p.name === themeName) || this.presets[0];
     const root = document.documentElement;
 
-    Object.entries(preset.colors).forEach(([variable, value]) => {
-      root.style.setProperty(variable, value);
-    });
+    if (preset?.colors) {
+      Object.entries(preset.colors).forEach(([variable, value]) => {
+        root.style.setProperty(variable, value);
+      });
+    }
 
     this.currentThemeSubject.next(themeName);
   }

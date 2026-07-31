@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Firestore, collection, getDocs } from '@angular/fire/firestore';
-import { SearchResult } from '../models/search-result.model';
+import { SearchResult } from '../interfaces';
 
 @Injectable({
   providedIn: 'root'
@@ -24,19 +24,19 @@ export class SearchService {
       productsSnap.forEach((doc: any) => {
         const data = doc.data();
         const matches =
-          data.name?.toLowerCase().includes(q) ||
-          data.category?.toLowerCase().includes(q) ||
-          data.description?.toLowerCase().includes(q);
+          data?.name?.toLowerCase().includes(q) ||
+          data?.category?.toLowerCase().includes(q) ||
+          data?.description?.toLowerCase().includes(q);
 
         if (matches) {
           results.push({
             type: 'product',
             id: doc.id,
-            title: data.name,
-            subtitle: data.subtitle,
-            image: data.image,
-            category: data.category,
-            slug: data.name.toLowerCase().split(' ').join('-')
+            title: data?.name || '',
+            subtitle: data?.subtitle,
+            image: data?.image || '',
+            category: data?.category || '',
+            slug: (data?.name || '').toLowerCase().split(' ').join('-')
           });
         }
       });
@@ -44,18 +44,18 @@ export class SearchService {
       postsSnap.forEach((doc: any) => {
         const data = doc.data();
         const matches =
-          data.title?.toLowerCase().includes(q) ||
-          data.category?.toLowerCase().includes(q) ||
-          data.excerpt?.toLowerCase().includes(q);
+          data?.title?.toLowerCase().includes(q) ||
+          data?.category?.toLowerCase().includes(q) ||
+          data?.excerpt?.toLowerCase().includes(q);
 
         if (matches) {
           results.push({
             type: 'post',
             id: doc.id,
-            title: data.title,
-            image: data.image,
-            category: data.category,
-            slug: data.title.toLowerCase().split(' ').join('-')
+            title: data?.title || '',
+            image: data?.image || '',
+            category: data?.category || '',
+            slug: (data?.title || '').toLowerCase().split(' ').join('-')
           });
         }
       });

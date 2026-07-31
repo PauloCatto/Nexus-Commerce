@@ -1,10 +1,11 @@
-import { Component, OnInit, inject, ChangeDetectorRef, NgZone } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef, NgZone, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HeaderComponent } from '../../shared/header/header.component';
 import { FooterComponent } from '../../shared/footer/footer.component';
 import { CartService } from '../../services/cart.service';
-import { Product } from '../../models/product.model';
+import { Product } from '../../interfaces';
 import { ProductService } from '../../services/product.service';
 
 import { Parallax3dDirective } from '../../shared/directives/parallax-3d.directive';
@@ -23,11 +24,12 @@ export class Shop implements OnInit {
 
   allProducts: Product[] = [];
   filteredProducts: Product[] = [];
-  isLoadingProducts = true;
+  isLoadingProducts: boolean = true;
 
   private productService = inject(ProductService);
   private cdr = inject(ChangeDetectorRef);
   private ngZone = inject(NgZone);
+  private destroyRef = inject(DestroyRef);
 
   constructor(
     private route: ActivatedRoute,
@@ -38,15 +40,20 @@ export class Shop implements OnInit {
     try {
       const products = await this.productService.getProducts();
       this.ngZone.run(() => {
-        this.allProducts = products;
+        this.allProducts = products || [];
         this.isLoadingProducts = false;
         this.applyFilter();
 
-        this.route.params.subscribe(params => {
-          const categoryId = params['id'];
-          if (categoryId) {
-            this.setCategory(categoryId.charAt(0).toUpperCase() + categoryId.slice(1));
-          }
+        this.route.params.pipe(
+          takeUntilDestroyed(this.destroyRef)
+        ).subscribe({
+          next: (params) => {
+            const categoryId = params['id'];
+            if (categoryId) {
+              this.setCategory(categoryId.charAt(0).toUpperCase() + categoryId.slice(1));
+            }
+          },
+          error: (err) => console.error('Route params error in Shop component:', err)
         });
 
         this.cdr.detectChanges();
@@ -66,10 +73,11 @@ export class Shop implements OnInit {
   }
 
   applyFilter(): void {
+    const products = this.allProducts || [];
     if (this.activeCategory === 'All') {
-      this.filteredProducts = this.allProducts;
+      this.filteredProducts = products;
     } else {
-      this.filteredProducts = this.allProducts.filter(p => p.category.toLowerCase() === this.activeCategory.toLowerCase());
+      this.filteredProducts = products.filter(p => p?.category?.toLowerCase() === this.activeCategory.toLowerCase());
     }
   }
 

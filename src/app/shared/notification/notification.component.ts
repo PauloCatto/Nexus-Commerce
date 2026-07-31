@@ -1,6 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { NotificationService, Notification } from '../../services/notification.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NotificationService } from '../../services/notification.service';
+import { Notification } from '../../interfaces';
 
 @Component({
   selector: 'app-notification',
@@ -11,11 +13,16 @@ import { NotificationService, Notification } from '../../services/notification.s
 })
 export class NotificationComponent implements OnInit {
   notifications: Notification[] = [];
-
-  constructor(private ns: NotificationService) { }
+  private ns = inject(NotificationService);
+  private destroyRef = inject(DestroyRef);
 
   ngOnInit() {
-    this.ns.notifications$.subscribe(n => this.notifications = n);
+    this.ns.notifications$.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: (n) => this.notifications = n || [],
+      error: (err) => console.error('Notification stream error:', err)
+    });
   }
 
   remove(id: number) {
@@ -23,6 +30,6 @@ export class NotificationComponent implements OnInit {
   }
 
   trackById(index: number, n: Notification) {
-    return n.id;
+    return n?.id ?? index;
   }
 }

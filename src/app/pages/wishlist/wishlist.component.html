@@ -4,25 +4,25 @@
   <header class="wishlist-header">
     <span class="badge">Nexus Collection</span>
     <h1>Curated <span class="highlight">Favorites</span></h1>
-    <p *ngIf="wishlistItems.length > 0">Your future setup, saved for the right moment.</p>
+    <p *ngIf="(wishlistItems || []).length > 0">Your future setup, saved for the right moment.</p>
   </header>
 
-  <div class="wishlist-grid" *ngIf="wishlistItems.length > 0; else emptyWishlist">
-    <div class="product-card" *ngFor="let prod of wishlistItems">
+  <div class="wishlist-grid" *ngIf="(wishlistItems || []).length > 0; else emptyWishlist">
+    <div class="product-card" *ngFor="let prod of (wishlistItems || [])">
       <div class="img-wrapper">
-        <img [src]="prod.image" [alt]="prod.name">
+        <img [src]="prod?.image" [alt]="prod?.name">
         <button class="favorite-btn active" (click)="toggleFavorite(prod)">
           <span class="material-icons">favorite</span>
         </button>
       </div>
       <div class="info">
-        <h3>{{ prod.name }}</h3>
-        <p class="price">${{ prod.price }}</p>
+        <h3>{{ prod?.name }}</h3>
+        <p class="price">${{ prod?.price }}</p>
         <div class="card-actions">
            <button class="btn-primary add-cart" (click)="addToCart(prod)">
              Add to Cart
            </button>
-           <a [routerLink]="['/product', prod.name.toLowerCase().split(' ').join('-')]" class="view-link">
+           <a [routerLink]="['/product', (prod?.name || '').toLowerCase().split(' ').join('-')]" class="view-link">
              View Info
            </a>
         </div>

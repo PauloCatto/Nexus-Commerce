@@ -4,33 +4,33 @@
   <div class="product-layout">
     <div class="product-gallery">
       <div class="main-image-wrapper">
-        <img [src]="product.image" [alt]="product.name" class="main-prod-img">
+        <img [src]="product?.image" [alt]="product?.name" class="main-prod-img">
       </div>
     </div>
 
     <div class="product-details">
       <nav class="breadcrumb">
-        <a routerLink="/">Home</a> / <a routerLink="/shop">Products</a> / {{ product.name }}
+        <a routerLink="/">Home</a> / <a routerLink="/shop">Products</a> / {{ product?.name }}
       </nav>
 
-      <h1 class="product-title">{{ product.name }}</h1>
-      <p class="product-subtitle" *ngIf="product.subtitle">{{ product.subtitle }}</p>
+      <h1 class="product-title">{{ product?.name }}</h1>
+      <p class="product-subtitle" *ngIf="product?.subtitle">{{ product?.subtitle }}</p>
 
       <div class="product-price-row">
-        <span class="price-val">${{ product.price }}</span>
+        <span class="price-val">${{ product?.price }}</span>
         <span class="stock-badge">In Stock</span>
       </div>
 
       <div class="divider"></div>
 
       <p class="product-description">
-        {{ product.description }}
+        {{ product?.description }}
       </p>
 
-      <div class="specs-grid" *ngIf="product.specs">
-        <div class="spec-item" *ngFor="let spec of product.specs">
-          <span class="label">{{ spec.label }}:</span>
-          <span class="value">{{ spec.value }}</span>
+      <div class="specs-grid" *ngIf="product?.specs">
+        <div class="spec-item" *ngFor="let spec of (product?.specs || [])">
+          <span class="label">{{ spec?.label }}:</span>
+          <span class="value">{{ spec?.value }}</span>
         </div>
       </div>
 
@@ -44,17 +44,17 @@
           Add to Cart
           <span class="material-icons">shopping_cart</span>
         </button>
-        <button class="btn-outline favorite-btn-square" [class.active]="cartService.isInWishlist(product.name)"
+        <button class="btn-outline favorite-btn-square" [class.active]="cartService.isInWishlist(product?.name || '')"
           (click)="toggleWishlist()"
-          [title]="cartService.isInWishlist(product.name) ? 'Remove from Wishlist' : 'Add to Wishlist'">
-          <span class="material-icons">{{ cartService.isInWishlist(product.name) ? 'favorite' : 'favorite_border'
+          [title]="cartService.isInWishlist(product?.name || '') ? 'Remove from Wishlist' : 'Add to Wishlist'">
+          <span class="material-icons">{{ cartService.isInWishlist(product?.name || '') ? 'favorite' : 'favorite_border'
             }}</span>
         </button>
       </div>
     </div>
   </div>
 
-  <app-product-reviews [productName]="product.name"></app-product-reviews>
+  <app-product-reviews [productName]="product?.name || ''"></app-product-reviews>
 </main>
 
 <app-footer></app-footer>

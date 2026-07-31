@@ -1,14 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-
-export interface Notification {
-  message: string;
-  type: 'success' | 'error' | 'info' | 'auth' | 'product';
-  id: number;
-  photo?: string | null;
-  authType?: 'login' | 'logout';
-  productType?: 'cart' | 'wishlist';
-}
+import { Notification } from '../interfaces';
 
 @Injectable({
   providedIn: 'root'

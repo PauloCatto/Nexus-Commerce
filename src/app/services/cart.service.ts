@@ -12,7 +12,7 @@ import {
 } from '@angular/fire/firestore';
 import { Auth, authState } from '@angular/fire/auth';
 import { NotificationService } from './notification.service';
-import { Product } from '../models/product.model';
+import { Product } from '../interfaces';
 
 export type { Product };
 
@@ -32,10 +32,17 @@ export class CartService {
   private router = inject(Router);
 
   constructor() {
-    authState(this.auth).subscribe(user => {
-      if (user) {
-        this.loadFromFirebase(user.uid);
-      } else {
+    authState(this.auth).subscribe({
+      next: (user) => {
+        if (user?.uid) {
+          this.loadFromFirebase(user.uid);
+        } else {
+          this.cartItems.next([]);
+          this.wishlistItems.next([]);
+        }
+      },
+      error: (err) => {
+        console.error('Auth state error in CartService:', err);
         this.cartItems.next([]);
         this.wishlistItems.next([]);
       }
@@ -165,14 +172,14 @@ export class CartService {
   }
 
   isInWishlist(productName: string): boolean {
-    return this.wishlistItems.value.some(p => p.name === productName);
+    return (this.wishlistItems.value || []).some(p => p?.name === productName);
   }
 
   getCartCount(): number {
-    return this.cartItems.value.reduce((acc, p) => acc + (p.quantity || 0), 0);
+    return (this.cartItems.value || []).reduce((acc, p) => acc + (p?.quantity || 0), 0);
   }
 
   getWishlistCount(): number {
-    return this.wishlistItems.value.length;
+    return (this.wishlistItems.value || []).length;
   }
 }

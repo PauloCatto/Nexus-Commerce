@@ -4,10 +4,10 @@
       </div>
       
       <div class="grid categories-grid">
-        <a [routerLink]="['/category', cat.name.toLowerCase()]" class="category-card" *ngFor="let cat of categories" style="text-decoration: none;">
-          <img [src]="cat.image" [alt]="cat.name" class="category-img">
+        <a [routerLink]="['/category', (cat?.name || '').toLowerCase()]" class="category-card" *ngFor="let cat of (categories || [])" style="text-decoration: none;">
+          <img [src]="cat?.image" [alt]="cat?.name" class="category-img">
           <div class="category-overlay"></div>
-          <h3 class="category-title">{{ cat.name }}</h3>
+          <h3 class="category-title">{{ cat?.name }}</h3>
         </a>
       </div>
     </section>

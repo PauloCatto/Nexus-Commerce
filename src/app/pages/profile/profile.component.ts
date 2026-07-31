@@ -1,8 +1,9 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Auth, authState, User, updateProfile } from '@angular/fire/auth';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HeaderComponent } from '../../shared/header/header.component';
 import { FooterComponent } from '../../shared/footer/footer.component';
 import { ThemeService } from '../../services/theme.service';
@@ -11,9 +12,7 @@ import { OrderService } from '../../services/order.service';
 import { ReviewService } from '../../services/review.service';
 import { CartService } from '../../services/cart.service';
 import { NotificationService } from '../../services/notification.service';
-import { Order } from '../../models/order.model';
-import { Review } from '../../models/review.model';
-import { ThemePreset } from '../../models/theme.model';
+import { Order, Review, ThemePreset } from '../../interfaces';
 
 @Component({
   selector: 'app-profile',
@@ -57,31 +56,59 @@ export class ProfileComponent implements OnInit {
   private cartService = inject(CartService);
   private ns = inject(NotificationService);
   private route = inject(ActivatedRoute);
+  private destroyRef = inject(DestroyRef);
 
   ngOnInit(): void {
-    this.themePresets = this.themeService.getPresets();
-    this.themeService.currentTheme$.subscribe(t => this.currentTheme = t);
-    this.themeService.currentFont$.subscribe(f => this.currentFont = f);
-    this.themeService.currentStyle$.subscribe(s => this.currentStyle = s);
-
-    this.route.queryParams.subscribe(params => {
-      const tab = params['tab'];
-      if (tab && ['overview', 'orders', 'reviews', 'settings'].includes(tab)) {
-        this.activeTab = tab;
-      }
+    this.themePresets = this.themeService.getPresets() || [];
+    this.themeService.currentTheme$.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: (t) => this.currentTheme = t || 'midnight',
+      error: (err) => console.error('Theme stream error:', err)
     });
 
-    authState(this.auth).subscribe(async user => {
-      this.user = user;
-      if (user) {
-        this.displayName = user.displayName || '';
-        this.loadStats();
-      }
+    this.themeService.currentFont$.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: (f) => this.currentFont = f || "'Outfit', sans-serif",
+      error: (err) => console.error('Font stream error:', err)
+    });
+
+    this.themeService.currentStyle$.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: (s) => this.currentStyle = s || 'glass',
+      error: (err) => console.error('Style stream error:', err)
+    });
+
+    this.route.queryParams.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: (params) => {
+        const tab = params['tab'];
+        if (tab && ['overview', 'orders', 'reviews', 'settings'].includes(tab)) {
+          this.activeTab = tab;
+        }
+      },
+      error: (err) => console.error('Query params error:', err)
+    });
+
+    authState(this.auth).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: async (user) => {
+        this.user = user;
+        if (user) {
+          this.displayName = user.displayName || '';
+          await this.loadStats();
+        }
+      },
+      error: (err) => console.error('Auth state error in Profile:', err)
     });
   }
 
   async loadStats(): Promise<void> {
-    if (!this.user) return;
+    if (!this.user?.uid) return;
 
     this.isLoadingOrders = true;
     this.isLoadingReviews = true;
@@ -91,12 +118,12 @@ export class ProfileComponent implements OnInit {
       this.reviewService.getReviewsByUser(this.user.uid)
     ]);
 
-    this.orders = orders;
-    this.orderCount = orders.length;
-    this.totalSpent = orders.reduce((acc, o) => acc + (o.total || 0), 0);
+    this.orders = orders || [];
+    this.orderCount = (orders || []).length;
+    this.totalSpent = (orders || []).reduce((acc, o) => acc + (o?.total || 0), 0);
 
-    this.reviews = reviews;
-    this.reviewCount = reviews.length;
+    this.reviews = reviews || [];
+    this.reviewCount = (reviews || []).length;
 
     this.wishlistCount = this.cartService.getWishlistCount();
 

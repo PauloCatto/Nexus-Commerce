@@ -6,4 +6,3 @@ export interface UserProfile {
   interfaceStyle?: 'minimal' | 'glass' | 'bold';
   lastUpdated?: number;
 }
-

@@ -4,19 +4,19 @@
   <article class="container">
     <header class="post-header">
       <div class="post-meta">
-        <span class="post-category">{{ post.category }}</span>
+        <span class="post-category">{{ post?.category }}</span>
         <span class="dot"></span>
-        <span class="post-date">{{ post.date }}</span>
+        <span class="post-date">{{ post?.date }}</span>
       </div>
-      <h1>{{ post.title }}</h1>
+      <h1>{{ post?.title }}</h1>
     </header>
 
     <div class="post-image">
-      <img [src]="post.image" [alt]="post.title">
+      <img [src]="post?.image" [alt]="post?.title">
     </div>
 
     <div class="post-body">
-      <p class="lead">{{ post.content }}</p>
+      <p class="lead">{{ post?.content }}</p>
       
       <p>In addition to these developments, it's clear that the intersection of hardware and software performance is more critical than ever. We're seeing a shift where raw specs are being augmented by AI-driven optimizations, making devices feel even more responsive than their numbers might suggest.</p>
       

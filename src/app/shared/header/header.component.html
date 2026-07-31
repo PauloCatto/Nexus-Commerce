@@ -110,27 +110,27 @@
         <span class="material-icons close-icon" (click)="closeSearch()">close</span>
       </div>
 
-      <div class="search-results" *ngIf="searchTerm.length >= 2">
+      <div class="search-results" *ngIf="(searchTerm || '').length >= 2">
         <div class="search-status" *ngIf="isSearching">
           <span class="material-icons spin">sync</span> Searching Firebase...
         </div>
 
-        <div class="search-status empty" *ngIf="!isSearching && searchResults.length === 0">
+        <div class="search-status empty" *ngIf="!isSearching && (searchResults || []).length === 0">
           <span class="material-icons">search_off</span>
           No results found for "<strong>{{ searchTerm }}</strong>"
         </div>
 
-        <ng-container *ngIf="!isSearching && searchResults.length > 0">
-          <div class="result-group-label">{{ searchResults.length }} result(s)</div>
-          <div class="search-result-item" *ngFor="let result of searchResults" (click)="goToResult(result)">
-            <img [src]="result.image" [alt]="result.title" class="result-thumb">
+        <ng-container *ngIf="!isSearching && (searchResults || []).length > 0">
+          <div class="result-group-label">{{ (searchResults || []).length }} result(s)</div>
+          <div class="search-result-item" *ngFor="let result of (searchResults || [])" (click)="goToResult(result)">
+            <img [src]="result?.image" [alt]="result?.title" class="result-thumb">
             <div class="result-info">
-              <span class="result-type" [class.product]="result.type === 'product'"
-                [class.post]="result.type === 'post'">
-                {{ result.type === 'product' ? 'Product' : 'Article' }}
+              <span class="result-type" [class.product]="result?.type === 'product'"
+                [class.post]="result?.type === 'post'">
+                {{ result?.type === 'product' ? 'Product' : 'Article' }}
               </span>
-              <p class="result-title">{{ result.title }}</p>
-              <span class="result-category">{{ result.category }}</span>
+              <p class="result-title">{{ result?.title }}</p>
+              <span class="result-category">{{ result?.category }}</span>
             </div>
             <span class="material-icons result-arrow">arrow_forward_ios</span>
           </div>

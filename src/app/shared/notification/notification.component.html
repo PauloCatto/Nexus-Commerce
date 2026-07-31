@@ -1,8 +1,8 @@
 <div class="notification-container">
-  <div *ngFor="let n of notifications; trackBy: trackById" class="toast" [class.toast--success]="n.type === 'success'"
-    [class.toast--error]="n.type === 'error'" [class.toast--info]="n.type === 'info'"
-    [class.toast--auth]="n.type === 'auth'" [class.toast--product]="n.type === 'product'"
-    [class.toast--logout]="n.authType === 'logout'" (click)="remove(n.id)">
+  <div *ngFor="let n of (notifications || []); trackBy: trackById" class="toast" [class.toast--success]="n?.type === 'success'"
+    [class.toast--error]="n?.type === 'error'" [class.toast--info]="n?.type === 'info'"
+    [class.toast--auth]="n?.type === 'auth'" [class.toast--product]="n?.type === 'product'"
+    [class.toast--logout]="n?.authType === 'logout'" (click)="n?.id !== undefined && remove(n.id)">
     <ng-container *ngIf="n.type === 'product'">
       <div class="toast__body">
         <div class="product-thumb">

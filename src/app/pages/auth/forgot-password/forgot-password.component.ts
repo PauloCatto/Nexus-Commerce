@@ -18,7 +18,6 @@ export class ForgotPasswordComponent {
   constructor(private ns: NotificationService) {}
 
   onSubmit() {
-    console.log('Reset request for:', this.email);
     this.isSubmitted = true;
     this.ns.show('Recovery link sent to your email.', 'info');
   }

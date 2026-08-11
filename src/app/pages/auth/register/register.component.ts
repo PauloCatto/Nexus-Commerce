@@ -25,8 +25,8 @@ export class RegisterComponent {
     termsAccepted: false
   };
 
-  errorMessage = '';
-  isLoading = false;
+  errorMessage: string = '';
+  isLoading: boolean = false;
 
   async onSubmit() {
     if (this.registerData.password !== this.registerData.confirmPassword) {

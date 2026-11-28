@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, NgZone, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -16,6 +16,8 @@ export class RegisterComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
   private ns = inject(NotificationService);
+  private zone = inject(NgZone);
+  private cdr = inject(ChangeDetectorRef);
 
   registerData = {
     fullName: '',
@@ -45,18 +47,25 @@ export class RegisterComponent {
     
     try {
       await this.authService.register(
-        this.registerData.email, 
-        this.registerData.password, 
+        this.registerData.email,
+        this.registerData.password,
         this.registerData.fullName
       );
-      this.router.navigate(['/']);
+      this.zone.run(() => {
+        this.router.navigate(['/']);
+      });
     } catch (error: any) {
-      console.error('Registration error:', error);
-      const msg = this.authService.getAuthErrorMessage(error);
-      this.errorMessage = msg;
-      this.ns.show(msg, 'error');
+      this.zone.run(() => {
+        console.error('Registration error:', error);
+        const msg = this.authService.getAuthErrorMessage(error);
+        this.errorMessage = msg;
+        this.ns.show(msg, 'error');
+      });
     } finally {
-      this.isLoading = false;
+      this.zone.run(() => {
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      });
     }
   }
 }

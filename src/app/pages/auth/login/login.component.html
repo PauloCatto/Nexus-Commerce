@@ -34,14 +34,23 @@
           <div class="input-wrapper">
             <span class="material-icons">lock_outline</span>
             <input 
-              type="password" 
+              [type]="showPassword ? 'text' : 'password'" 
               id="password" 
               name="password" 
+              class="has-toggle"
               placeholder="••••••••••••"
               [(ngModel)]="loginData.password"
               required
               #password="ngModel"
             >
+            <button
+              type="button"
+              class="toggle-password"
+              (click)="showPassword = !showPassword"
+              [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+            >
+              <span class="material-icons">{{ showPassword ? 'visibility_off' : 'visibility' }}</span>
+            </button>
           </div>
         </div>
 

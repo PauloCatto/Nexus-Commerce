@@ -26,6 +26,7 @@ export class LoginComponent {
 
   errorMessage: string = '';
   isLoading: boolean = false;
+  showPassword: boolean = false;
 
   async onSubmit() {
     if (!this.loginData.email || !this.loginData.password) return;

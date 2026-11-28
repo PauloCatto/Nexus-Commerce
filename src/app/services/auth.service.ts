@@ -8,7 +8,8 @@ import {
   signOut,
   authState,
   User,
-  updateProfile
+  updateProfile,
+  sendPasswordResetEmail
 } from '@angular/fire/auth';
 import { Observable } from 'rxjs';
 
@@ -43,6 +44,10 @@ export class AuthService {
 
   async logout(): Promise<void> {
     await signOut(this.auth);
+  }
+
+  async resetPassword(email: string): Promise<void> {
+    await sendPasswordResetEmail(this.auth, email);
   }
 
   getAuthErrorMessage(error: any): string {
